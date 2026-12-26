@@ -5,9 +5,10 @@ import {
   ajouterAuPanier,
   retirerDuPanier,
   nombreArticles,
-  totalPanier,
   quantiteDans,
   changerQuantite,
+  resumeCommande,
+  codeValide,
 } from "./panier.ts";
 import type { Produit, LignePanier, Tri } from "./types.ts";
 
@@ -28,9 +29,16 @@ const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
 const choixTri = trouver<HTMLSelectElement>("#tri");
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
+const formPromo = trouver<HTMLFormElement>("#form-promo");
+const champCode = trouver<HTMLInputElement>("#code-promo");
+const messagePromo = trouver<HTMLParagraphElement>("#message-promo");
+const zoneSousTotal = trouver<HTMLSpanElement>("#sous-total");
+const zoneRemise = trouver<HTMLSpanElement>("#remise");
+const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
 
 let panier: LignePanier[] = [];
 let tri: Tri = "aucun";
+let codePromo = "";
 
 function creerBouton(texte: string, action: () => void): HTMLButtonElement {
   const bouton = document.createElement("button");
@@ -124,14 +132,24 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   return li;
 }
 
+function afficherResume(): void {
+  const resume = resumeCommande(panier, codePromo);
+
+  zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+  zoneRemise.textContent = formatPrix(resume.remise);
+  zoneLivraison.textContent =
+    resume.livraison === 0 ? "Offerte" : formatPrix(resume.livraison);
+  zoneTotal.textContent = formatPrix(resume.total);
+}
+
 function afficherPanier(): void {
   const estVide = panier.length === 0;
   messagePanierVide.hidden = !estVide;
   boutonVider.disabled = estVide;
 
   listePanier.replaceChildren(...panier.map(creerLignePanier));
-  zoneTotal.textContent = formatPrix(totalPanier(panier));
   compteur.textContent = String(nombreArticles(panier));
+  afficherResume();
 
   // le stock affiché sur les cartes dépend du panier
   afficherCatalogue();
@@ -145,6 +163,15 @@ choixTri.addEventListener("change", () => {
     tri = choixTri.value;
     afficherCatalogue();
   }
+});
+
+formPromo.addEventListener("submit", (event) => {
+  event.preventDefault();
+  codePromo = champCode.value;
+  messagePromo.textContent = codeValide(codePromo)
+    ? "Code TERANGA10 appliqué : 10 % de remise."
+    : "Code inconnu.";
+  afficherPanier();
 });
 
 boutonVider.addEventListener("click", () => {
