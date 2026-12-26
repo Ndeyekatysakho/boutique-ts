@@ -1,6 +1,6 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix, etatStock } from "./outils.ts";
+import { formatPrix, etatStock, trierProduits, estTri } from "./outils.ts";
 import {
   ajouterAuPanier,
   retirerDuPanier,
@@ -9,7 +9,7 @@ import {
   quantiteDans,
   changerQuantite,
 } from "./panier.ts";
-import type { Produit, LignePanier } from "./types.ts";
+import type { Produit, LignePanier, Tri } from "./types.ts";
 
 function trouver<T extends HTMLElement>(selecteur: string): T {
   const element = document.querySelector<T>(selecteur);
@@ -25,10 +25,12 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const choixTri = trouver<HTMLSelectElement>("#tri");
 const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("#vider-panier");
 
 let panier: LignePanier[] = [];
+let tri: Tri = "aucun";
 
 function creerBouton(texte: string, action: () => void): HTMLButtonElement {
   const bouton = document.createElement("button");
@@ -69,11 +71,13 @@ function produitsAffiches(): Produit[] {
   const categorie = filtreCategorie.value;
   const texte = champRecherche.value.trim().toLowerCase();
 
-  return catalogue.filter(
+  const filtres = catalogue.filter(
     (produit) =>
       (categorie === "toutes" || produit.categorie === categorie) &&
       produit.nom.toLowerCase().includes(texte)
   );
+
+  return trierProduits(filtres, tri);
 }
 
 function afficherCatalogue(): void {
@@ -135,6 +139,13 @@ function afficherPanier(): void {
 
 champRecherche.addEventListener("input", afficherCatalogue);
 filtreCategorie.addEventListener("change", afficherCatalogue);
+
+choixTri.addEventListener("change", () => {
+  if (estTri(choixTri.value)) {
+    tri = choixTri.value;
+    afficherCatalogue();
+  }
+});
 
 boutonVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {
