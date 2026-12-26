@@ -1,6 +1,13 @@
 import "./style.css";
 import { catalogue } from "./catalogue.ts";
-import { formatPrix, etatStock, trierProduits, estTri } from "./outils.ts";
+import {
+  formatPrix,
+  etatStock,
+  trierProduits,
+  estTri,
+  panierVersTexte,
+  texteVersPanier,
+} from "./outils.ts";
 import {
   ajouterAuPanier,
   retirerDuPanier,
@@ -36,7 +43,9 @@ const zoneSousTotal = trouver<HTMLSpanElement>("#sous-total");
 const zoneRemise = trouver<HTMLSpanElement>("#remise");
 const zoneLivraison = trouver<HTMLSpanElement>("#livraison");
 
-let panier: LignePanier[] = [];
+const CLE_PANIER = "boutique-panier";
+
+let panier: LignePanier[] = texteVersPanier(localStorage.getItem(CLE_PANIER), catalogue);
 let tri: Tri = "aucun";
 let codePromo = "";
 
@@ -143,6 +152,8 @@ function afficherResume(): void {
 }
 
 function afficherPanier(): void {
+  localStorage.setItem(CLE_PANIER, panierVersTexte(panier));
+
   const estVide = panier.length === 0;
   messagePanierVide.hidden = !estVide;
   boutonVider.disabled = estVide;
