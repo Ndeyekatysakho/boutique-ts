@@ -1,29 +1,27 @@
-function creerCarte(produit: Produit): HTMLElement {
-  const article = document.createElement("article");
-  article.className = "carte";
+import type { Produit, LignePanier } from "./types.ts";
 
-  const titre = document.createElement("h3");
-  titre.textContent = produit.nom;
+export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] {
+  const existe = panier.some((ligne) => ligne.produit.id === produit.id);
 
-  const prix = document.createElement("p");
-  prix.className = "prix";
-  prix.textContent = formatPrix(produit.prix);
-
-  const bouton = document.createElement("button");
-  bouton.type = "button";
-  if (produit.stock === 0) {
-    bouton.textContent = "Épuisé";
-    bouton.disabled = true;
-  } else {
-    bouton.textContent = "Ajouter au panier";
+  if (existe) {
+    return panier.map((ligne) =>
+      ligne.produit.id === produit.id
+        ? { ...ligne, quantite: ligne.quantite + 1 }
+        : ligne
+    );
   }
 
-  article.append(titre, prix, bouton);
-  return article;
+  return [...panier, { produit, quantite: 1 }];
 }
 
-function afficherCatalogue(): void {
-  zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
+export function retirerDuPanier(panier: LignePanier[], id: number): LignePanier[] {
+  return panier.filter((ligne) => ligne.produit.id !== id);
 }
 
-afficherCatalogue();
+export function totalPanier(panier: LignePanier[]): number {
+  return panier.reduce((total, ligne) => total + ligne.produit.prix * ligne.quantite, 0);
+}
+
+export function nombreArticles(panier: LignePanier[]): number {
+  return panier.reduce((total, ligne) => total + ligne.quantite, 0);
+}
